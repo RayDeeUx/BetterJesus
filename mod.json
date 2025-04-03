@@ -1,8 +1,9 @@
 {
-	"geode": "4.0.1",
+	"geode": "4.3.1",
 	"gd": {
 		"win": "2.2074",
 		"mac": "2.2074",
+		"ios": "2.2074",
 		"android": "2.2074"
 	},
 	"resources": {
@@ -10,7 +11,7 @@
 		"files": ["resources/*.ogg"]
 	},
 	"tags": ["joke"],
-	"version": "v1.3.2",
+	"version": "v1.3.3",
 	"id": "iliashdz.jesus",
 	"name": "Jesus",
 	"developers": ["IliasHDZ", "RayDeeUx"],

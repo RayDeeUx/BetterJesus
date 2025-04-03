@@ -1,4 +1,4 @@
-name: Build Geode Mod (RelWithDebInfo)
+name: RelWithDebInfo
 
 on:
   workflow_dispatch:
@@ -12,17 +12,21 @@ jobs:
       fail-fast: false
       matrix:
         config:
-        - name: Windows (RelWithDebInfo)
+        - name: Windows
           os: windows-latest
 
-        - name: macOS (RelWithDebInfo)
+        - name: macOS
           os: macos-latest
 
-        - name: Android32 (RelWithDebInfo)
+        - name: iOS
+          os: macos-latest
+          target: iOS
+
+        - name: Android32
           os: ubuntu-latest
           target: Android32
 
-        - name: Android64 (RelWithDebInfo)
+        - name: Android64
           os: ubuntu-latest
           target: Android64
 
@@ -35,13 +39,14 @@ jobs:
       - name: Build the mod (RelWithDebInfo)
         uses: geode-sdk/build-geode-mod@main
         with:
-          build-config: RelWithDebInfo # [vscode] comment this out (and the line below!) to Release mode
-          export-pdb: true # [vscode] comment this out (and the line above!) to Release mode
-          bindings: "RayDeeUx/bindings" # [vscode] comment this out to swap to "geode-sdk/bindings"
-          bindings-ref: "4.0.1" # comment this out to use default branch
-          # sdk: nightly # [vscode] comment this out to use stable Geode SDK version
+          build-config: RelWithDebInfo
+          export-pdb: true
+          # bindings: RayDeeUx/bindings
+          # bindings-ref: "foobar"
           combine: true
           target: ${{ matrix.config.target }}
+          cli: nightly # remove once iOS finishes
+          sdk: nightly # remove once iOS finishes
 
   package:
     name: Package builds
@@ -51,8 +56,10 @@ jobs:
     steps:
       - uses: geode-sdk/build-geode-mod/combine@main
         id: build
+        with:
+          cli: nightly # remove once iOS finishes
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Build Output (RelWithDebInfo)
+          name: Build Output
           path: ${{ steps.build.outputs.build-output }}

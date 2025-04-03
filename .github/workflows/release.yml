@@ -12,17 +12,21 @@ jobs:
       fail-fast: false
       matrix:
         config:
-        - name: Windows (Release)
+        - name: Windows
           os: windows-latest
 
-        - name: macOS (Release)
+        - name: macOS
           os: macos-latest
 
-        - name: Android32 (Release)
+        - name: iOS
+          os: macos-latest
+          target: iOS
+
+        - name: Android32
           os: ubuntu-latest
           target: Android32
 
-        - name: Android64 (Release)
+        - name: Android64
           os: ubuntu-latest
           target: Android64
 
@@ -35,21 +39,27 @@ jobs:
       - name: Build the mod (Release)
         uses: geode-sdk/build-geode-mod@main
         with:
-          bindings: "RayDeeUx/bindings"
-          bindings-ref: "4.0.1"
+          # build-config: RelWithDebInfo
+          # export-pdb: true
+          # bindings: RayDeeUx/bindings
+          # bindings-ref: "foobar"
           combine: true
           target: ${{ matrix.config.target }}
+          cli: nightly # remove once iOS finishes
+          sdk: nightly # remove once iOS finishes
 
   package:
-    name: Package builds (Release)
+    name: Package builds
     runs-on: ubuntu-latest
     needs: ['build']
 
     steps:
       - uses: geode-sdk/build-geode-mod/combine@main
         id: build
+        with:
+          cli: nightly # remove once iOS finishes
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Release
+          name: Build Output
           path: ${{ steps.build.outputs.build-output }}
