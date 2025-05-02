@@ -1,7 +1,9 @@
+# 1.3.3
+- Despite His own teachings from the past two millennia, even Jesus had His own limits when loving His neighbors. This was apparent when His time had come to (begrudgingly) support iOS devices.
 # 1.3.2
 - Some so-called "saucey \*\*\*\*\*\*" rubbed Jesus the wrong way.
 # 1.3.1
-- Jesus was notified by one of his disciples that no one could change His appearance in-game.
+- Jesus was notified by one of His disciples that no one could change His appearance in-game.
     - It had turned out that there was some weird behavior going on without His proper knowlegde, so He corrected that. <cy>He would like to apologize to anyone who had trouble changing His appearance in-game.</c>
 - Jesus also learned that Geode was switching settings types, so He fixed that up real quick as well.
 # 1.3.0
