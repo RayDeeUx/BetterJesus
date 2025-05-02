@@ -133,7 +133,7 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 		GJBaseGameLayer::resetLevelVariables();
 		resetJesus();
 	}
-  
+
 	bool init() {
 		if (!GJBaseGameLayer::init()) return false;
 		log::info("gjbgl init success");
