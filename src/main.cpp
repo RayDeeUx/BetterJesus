@@ -139,6 +139,7 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 		resetJesus();
 		CCSprite* sprite = CCSprite::create(customImage.c_str());
 		isValidImage = sprite;
+		log::info("customImage: {}", customImage);
 		log::info("isValidImage: {}", isValidImage);
 		// code adapted from https://github.com/geode-sdk/DevTools/tree/main/src/pages/Attributes.cpp#L152 --raydeeux
 		if (isValidImage) isValidImage = isValidSprite(sprite);
@@ -173,12 +174,14 @@ $on_mod(Loaded) {
 		customSound = getFileSettingAsString("customSound");
 		soundExists = std::filesystem::exists(customSound);
 		if (!soundExists && customSound != "Please choose an audio file.") {
+			log::info("customSound not found: {}", customSound);
 			FLAlertLayer::create("Your sound is missing!", fmt::format("<cl>{}</c> does not exist!\n\n<cy>Please choose another sound instead.</c>", customSound), "OK")->show();
 			customSound = "Please choose an audio file.";
 		}
 		customImage = getFileSettingAsString("customImage");
 		imageExists = std::filesystem::exists(customImage);
 		if (!imageExists && customImage != "Please choose an image file.") {
+			log::info("customImage not found: {}", customImage);
 			FLAlertLayer::create("Your image is missing!", fmt::format("<cl>{}</c> does not exist!\n\n<cy>Please choose another image instead.</c>", customImage), "OK")->show();
 			customImage = "Please choose an image file.";
 		}
