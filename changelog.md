@@ -1,3 +1,5 @@
+# 1.3.4
+- Jesus has grown cranky over the BFDI-addicted buffoons who attempt to manipulate his likeness for self-satisfaction or attempt to use His name in vain.
 # 1.3.3
 - Despite His own teachings from the past two millennia, even Jesus had His own limits when loving His neighbors. This was apparent when His time had come to (begrudgingly) support iOS devices.
 # 1.3.2

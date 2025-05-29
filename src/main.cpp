@@ -5,10 +5,10 @@ static const std::set<int> sawblades = {88, 89, 98, 183, 184, 185, 186, 187, 188
 
 using namespace geode::prelude;
 
-CCSprite* jesus_christ = nullptr;
+CCSprite* jesusChrist = nullptr;
 
-float time_counter = 0.0;
-float last_jesus_time = -1000.0;
+float timeCounter = 0.0;
+float hisLastAppearance = -1000.0;
 
 bool isValidImage = false;
 bool skipSolidObjects = false;
@@ -61,37 +61,33 @@ bool levelEditorLayerEnabled() {
 	return levelEditorLayer && gjbgl == lel;
 }
 void resetJesus() {
-	time_counter = 0.0;
-	last_jesus_time = -1000.0;
+	timeCounter = 0.0;
+	hisLastAppearance = -1000.0;
 }
 
 class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 	void jesus() {
 		if (!modEnabled() || (!playLayerEnabled() && !levelEditorLayerEnabled())) return;
-		
-		auto scene = CCDirector::get()->getRunningScene();
-
+		CCScene* scene = CCScene::get();
 		// A section of this code was copied from https://github.com/NicknameGG/robtop-jumpscare --iliashdz
+		// Code has since then been shortened and revised somewhat, but attribution remains here nontheless --raydeeux
 		if (!scene->getChildByIDRecursive("jesus"_spr)) {
-			if (isValidImage && customImage != "Please choose an image file." && imageExists) jesus_christ = CCSprite::create(customImage.c_str());
-			else jesus_christ = CCSprite::create("jesus.png"_spr);
-			jesus_christ->setID("jesus"_spr);
+			if (isValidImage && customImage != "Please choose an image file." && imageExists) jesusChrist = CCSprite::create(customImage.c_str());
+			else jesusChrist = CCSprite::create("jesus.png"_spr);
+			jesusChrist->setID("jesus"_spr);
+
 			CCSize winSize = CCDirector::get()->getWinSize();
-
-			float ratio_x = winSize.width / jesus_christ->getContentSize().width;
-			float ratio_y = winSize.height / jesus_christ->getContentSize().height;
-			float ratio = std::max(ratio_x, ratio_y);
-
-			jesus_christ->setScaleX(ratio);
-			jesus_christ->setScaleY(ratio);
-
-			jesus_christ->setPosition({ winSize.width / 2, winSize.height / 2 });
-			scene->addChild(jesus_christ, 100);
-			jesus_christ->setOpacity(0);
+			CCSize jcSize = jesusChrist->getContentSize();
+			const float ratio_x = winSize.width / jcSize.width;
+			const float ratio_y = winSize.height / jcSize.height;
+			jesusChrist->setScale(static_cast<float>(std::max(ratio_x, ratio_y)));
+			jesusChrist->setPosition(winSize / 2.f);
+			scene->addChild(jesusChrist, 100);
+			jesusChrist->setOpacity(0);
 		}
 
-		if ((time_counter < 1.5) || (time_counter - last_jesus_time < 0.2)) return;
-		last_jesus_time = time_counter;
+		if ((timeCounter < 1.5) || (timeCounter - hisLastAppearance < 0.2)) return;
+		hisLastAppearance = timeCounter;
 
 		auto system = FMODAudioEngine::get()->m_system;
 		FMOD::Channel* channel;
@@ -101,16 +97,16 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 		system->playSound(sound, nullptr, false, &channel);
 		channel->setVolume(volume / 100.0f);
 
-		if (jesus_christ->getActionByTag(1)) jesus_christ->stopActionByTag(1);
+		if (jesusChrist->getActionByTag(23119428)) jesusChrist->stopActionByTag(23119428);
 
-		jesus_christ->setOpacity(255);
-		jesus_christ->runAction(CCFadeOut::create(1.0))->setTag(1);
+		jesusChrist->setOpacity(255);
+		jesusChrist->runAction(CCFadeOut::create(1.0))->setTag(23119428);
 	}
 
 	void update(float dt) {
 		GJBaseGameLayer::update(dt);
 		if (!modEnabled() || (!playLayerEnabled() && !levelEditorLayerEnabled())) return;
-		time_counter += dt;
+		timeCounter += dt;
 	}
 
 	void collisionCheckObjects(PlayerObject* player, gd::vector<GameObject*>* objs, int apparentlyNeededForTheForLoopToAvoidCrashing, float v1) {
@@ -154,6 +150,7 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 };
 
 $on_mod(Loaded) {
+	Mod::get()->setLoggingEnabled(getBoolSetting("logging"));
 	skipSolidObjects = getBoolSetting("skipSolidObjects");
 	skipInvisibleObjects = getBoolSetting("skipInvisibleObjects");
 	enabled = getBoolSetting("enabled");
@@ -176,18 +173,18 @@ $on_mod(Loaded) {
 		customSound = getFileSettingAsString("customSound");
 		soundExists = std::filesystem::exists(customSound);
 		if (!soundExists && customSound != "Please choose an audio file.") {
-			FLAlertLayer::create("Hey there!", fmt::format("<cl>{}</c> does not exist!\n\n<cy>Please choose something else instead.</c>", customSound), "OK")->show();
+			FLAlertLayer::create("Your sound is missing!", fmt::format("<cl>{}</c> does not exist!\n\n<cy>Please choose another sound instead.</c>", customSound), "OK")->show();
 			customSound = "Please choose an audio file.";
 		}
 		customImage = getFileSettingAsString("customImage");
 		imageExists = std::filesystem::exists(customImage);
 		if (!imageExists && customImage != "Please choose an image file.") {
-			FLAlertLayer::create("Hey there!", fmt::format("<cl>{}</c> does not exist!\n\n<cy>Please choose something else instead.</c>", customImage), "OK")->show();
+			FLAlertLayer::create("Your image is missing!", fmt::format("<cl>{}</c> does not exist!\n\n<cy>Please choose another image instead.</c>", customImage), "OK")->show();
 			customImage = "Please choose an image file.";
 		}
 		sensitivity = getDoubleSetting("sensitivity");
+		Mod::get()->setLoggingEnabled(getBoolSetting("logging"));
 	});
-
 	listenForSettingChanges("sensitivity", [](double sensitivity) {
 		if (!Mod::get()->setSavedValue<bool>("shownSensitivityWarning", true)) FLAlertLayer::create("Hey there!", "Sensitivity settings are not 100% accurate with sawblades, and probably won't ever be in the future.\n<cl>Thanks for understanding! :)</c>", "I understand")->show();
 	});

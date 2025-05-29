@@ -119,6 +119,11 @@
 					}
 				]
 			}
+		},
+		"logging": {
+			"name": "Logging",
+			"type": "bool",
+			"default": false
 		}
 	}
 }
