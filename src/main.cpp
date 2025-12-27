@@ -98,8 +98,6 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 			animJesusChrist->pause();
 			animJesusChrist->setCurrentFrame(animJesusChrist->getFrameCount() - 1);
 			animJesusChrist->runAction(CCFadeOut::create(fadeOutTime))->setTag(23119428);
-		} else if (animJesusChrist && !animJesusChrist->isAnimated()) {
-			animJesusChrist->unscheduleAllSelectors();
 		}
 	}
 
@@ -121,7 +119,7 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 			jesusChrist->setPosition(winSize / 2.f);
 			scene->addChild(jesusChrist, 100);
 			jesusChrist->setOpacity(0);
-			jesusChrist->schedule(schedule_selector(MyGJBaseGameLayer::updateJesus));
+			if (imgp::AnimatedSprite::from(jesusChrist)->isAnimated()) jesusChrist->schedule(schedule_selector(MyGJBaseGameLayer::updateJesus));
 		}
 
 		if ((timeCounter < timeBeforeFirstAppearance) || (timeCounter - hisLastAppearance < timeBetweenAppearances)) return;
