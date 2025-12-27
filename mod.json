@@ -101,7 +101,7 @@
 		},
 		"sensitivity": {
 			"name": "Sensitivity",
-			"description": "The minimum distance between the player hitbox and a spike hitbox required for Him (or your custom image) to appear.\n\nThe higher this value, the further away you can be from a spike in order to see Jesus.",
+			"description": "The minimum distance between the player hitbox and a spike hitbox required for Jesus (or your custom image) to appear.\n\nThe higher this value, the further away you can be from a spike in order to see Jesus (or your custom image).",
 			"type": "float",
 			"default": 2.0,
 			"min": 0.00,
@@ -132,7 +132,7 @@
 		},
 		"playbackSpeed": {
 			"name": "Custom Image Playback Speed (GIFs ONLY)",
-			"description": "Determine how quickly Jesus should be animated on screen if your chosen image is a GIF.",
+			"description": "Determine how quickly Jesus should be animated on screen (if your chosen image is a GIF).",
 			"type": "float",
 			"default": 1.0,
 			"min": 0.01,
