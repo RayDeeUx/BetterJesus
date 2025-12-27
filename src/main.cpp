@@ -136,7 +136,7 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 		if (!modEnabled() || (!playLayerEnabled() && !levelEditorLayerEnabled())) return;
 		for (int i = 0; i < apparentlyNeededForTheForLoopToAvoidCrashing; i++) {
 			GameObject* obj = objs->at(i);
-			if (!obj || obj->m_isGroupDisabled) continue;
+			if (!obj || obj == this->m_anticheatSpike || obj->m_isGroupDisabled) continue;
 			if (obj->m_objectType != GameObjectType::Hazard && obj->m_objectType != GameObjectType::AnimatedHazard && obj->m_objectType != GameObjectType::Solid) continue;
 			if (obj->m_objectType == GameObjectType::Solid && skipSolidObjects) continue;
 			if (skipInvisibleObjects && (obj->m_isHide || obj->getOpacity() < 1)) continue;
