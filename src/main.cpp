@@ -184,7 +184,7 @@ $on_mod(Loaded) {
 	fadeOutTime = std::clamp<float>(static_cast<float>(getDoubleSetting("fadeOutTime")), 0.f, 10.f);
 	playbackSpeed = std::clamp<float>(static_cast<float>(getDoubleSetting("playbackSpeed")), .01f, 16.f);
 
-	listenForAllSettingChanges([](std::shared_ptr<SettingV3> setting) {
+	listenForAllSettingChanges([](const std::shared_ptr<SettingV3>&) {
 		skipSolidObjects = getBoolSetting("skipSolidObjects");
 		skipInvisibleObjects = getBoolSetting("skipInvisibleObjects");
 		enabled = getBoolSetting("enabled");
