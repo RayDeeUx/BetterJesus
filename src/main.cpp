@@ -1,3 +1,4 @@
+#include <prevter.imageplus/include/api.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <algorithm>
 
@@ -19,13 +20,17 @@ bool levelEditorLayer = false;
 
 int64_t volume = 0;
 
-std::string customSound = "";
-std::string customImage = "";
+std::string customSound;
+std::string customImage;
 
 float sensitivity = 2.0f;
 
 bool imageExists = false;
 bool soundExists = false;
+
+float delayTime = 0.0f;
+float fadeOutTime = 1.0f;
+float playbackSpeed = 1.0f;
 
 bool getBoolSetting(const std::string_view key) {
 	return Mod::get()->getSettingValue<bool>(key);
@@ -34,7 +39,7 @@ std::filesystem::path getFileSetting(const std::string_view key) {
 	return Mod::get()->getSettingValue<std::filesystem::path>(key);
 }
 std::string getFileSettingAsString(const std::string_view key) {
-	return getFileSetting(key).string();
+	return geode::utils::string::pathToString(getFileSetting(key));
 }
 int64_t getIntSetting(const std::string_view key) {
 	return Mod::get()->getSettingValue<int64_t>(key);
@@ -66,21 +71,30 @@ void resetJesus() {
 }
 
 class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
+	static CCSprite* createWithFile(const char* path) {
+		auto* ret = new CCSprite();
+		if (ret && ret->initWithFile(path)) {
+			ret->autorelease();
+			return ret;
+		}
+		delete ret;
+		return nullptr;
+	}
+
 	void jesus() {
 		if (!modEnabled() || (!playLayerEnabled() && !levelEditorLayerEnabled())) return;
 		CCScene* scene = CCScene::get();
 		// A section of this code was copied from https://github.com/NicknameGG/robtop-jumpscare --iliashdz
 		// Code has since then been shortened and revised somewhat, but attribution remains here nontheless --raydeeux
 		if (!scene->getChildByIDRecursive("jesus"_spr)) {
-			if (isValidImage && customImage != "Please choose an image file." && imageExists) jesusChrist = CCSprite::create(customImage.c_str());
-			else jesusChrist = CCSprite::create("jesus.png"_spr);
+			if (isValidImage && customImage != "Please choose an image file." && imageExists) jesusChrist = MyGJBaseGameLayer::createWithFile(customImage.c_str());
+			else jesusChrist = MyGJBaseGameLayer::createWithFile("jesus.png"_spr);
+			if (!jesusChrist) return;
 			jesusChrist->setID("jesus"_spr);
 
 			CCSize winSize = CCDirector::get()->getWinSize();
 			CCSize jcSize = jesusChrist->getContentSize();
-			const float ratio_x = winSize.width / jcSize.width;
-			const float ratio_y = winSize.height / jcSize.height;
-			jesusChrist->setScale(static_cast<float>(std::max(ratio_x, ratio_y)));
+			jesusChrist->setScale(static_cast<float>(std::max(winSize.width / jcSize.width, winSize.height / jcSize.height)));
 			jesusChrist->setPosition(winSize / 2.f);
 			scene->addChild(jesusChrist, 100);
 			jesusChrist->setOpacity(0);
@@ -95,12 +109,20 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 		if (customSound != "Please choose an audio file." && soundExists) system->createSound(customSound.c_str(), FMOD_DEFAULT, nullptr, &sound);
 		else system->createSound((Mod::get()->getResourcesDir() / "bell.ogg").string().c_str(), FMOD_DEFAULT, nullptr, &sound);
 		system->playSound(sound, nullptr, false, &channel);
-		channel->setVolume(volume / 100.0f);
+		channel->setVolume(static_cast<float>(volume) / 100.0f);
 
 		if (jesusChrist->getActionByTag(23119428)) jesusChrist->stopActionByTag(23119428);
 
+		if (imgp::AnimatedSprite* animJesusChrist = imgp::AnimatedSprite::from(jesusChrist); animJesusChrist && animJesusChrist->isAnimated()) {
+			animJesusChrist->stop();
+			animJesusChrist->setCurrentFrame(0);
+			animJesusChrist->setPlaybackSpeed(playbackSpeed);
+			animJesusChrist->setForceLoop(std::make_optional<bool>(false));
+			animJesusChrist->play();
+		}
+
 		jesusChrist->setOpacity(255);
-		jesusChrist->runAction(CCFadeOut::create(1.0))->setTag(23119428);
+		jesusChrist->runAction(CCSequence::create(CCDelayTime::create(delayTime), CCFadeOut::create(fadeOutTime), nullptr))->setTag(23119428);
 	}
 
 	void update(float dt) {
@@ -132,18 +154,13 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 
 	bool init() {
 		if (!GJBaseGameLayer::init()) return false;
-		log::info("gjbgl init success");
 		if (!modEnabled()) return true;
-		log::info("testing for sprite validity");
 
 		resetJesus();
-		CCSprite* sprite = CCSprite::create(customImage.c_str());
+		CCSprite* sprite = MyGJBaseGameLayer::createWithFile(customImage.c_str());
 		isValidImage = sprite;
-		log::info("customImage: {}", customImage);
-		log::info("isValidImage: {}", isValidImage);
 		// code adapted from https://github.com/geode-sdk/DevTools/tree/main/src/pages/Attributes.cpp#L152 --raydeeux
 		if (isValidImage) isValidImage = isValidSprite(sprite);
-		log::info("isValidImage: {}", isValidImage);
 		if (sprite) sprite->release();
 
 		return true;
@@ -162,9 +179,12 @@ $on_mod(Loaded) {
 	soundExists = std::filesystem::exists(customSound);
 	customImage = getFileSettingAsString("customImage");
 	imageExists = std::filesystem::exists(customImage);
-	sensitivity = getDoubleSetting("sensitivity");
+	sensitivity = std::clamp<float>(static_cast<float>(getDoubleSetting("sensitivity")), 0.f, 10.f);
+	delayTime = std::clamp<float>(static_cast<float>(getDoubleSetting("delayTime")), 0.f, 10.f);
+	fadeOutTime = std::clamp<float>(static_cast<float>(getDoubleSetting("fadeOutTime")), 0.f, 10.f);
+	playbackSpeed = std::clamp<float>(static_cast<float>(getDoubleSetting("playbackSpeed")), .01f, 16.f);
 
-	listenForAllSettingChanges([](std::shared_ptr<SettingV3> setting){
+	listenForAllSettingChanges([](){
 		skipSolidObjects = getBoolSetting("skipSolidObjects");
 		skipInvisibleObjects = getBoolSetting("skipInvisibleObjects");
 		enabled = getBoolSetting("enabled");
@@ -185,7 +205,10 @@ $on_mod(Loaded) {
 			FLAlertLayer::create("Your image is missing!", fmt::format("<cl>{}</c> does not exist!\n\n<cy>Please choose another image instead.</c>", customImage), "OK")->show();
 			customImage = "Please choose an image file.";
 		}
-		sensitivity = getDoubleSetting("sensitivity");
+		sensitivity = std::clamp<float>(static_cast<float>(getDoubleSetting("sensitivity")), 0.f, 10.f);
+		delayTime = std::clamp<float>(static_cast<float>(getDoubleSetting("delayTime")), 0.f, 10.f);
+		fadeOutTime = std::clamp<float>(static_cast<float>(getDoubleSetting("fadeOutTime")), 0.f, 10.f);
+		playbackSpeed = std::clamp<float>(static_cast<float>(getDoubleSetting("playbackSpeed")), .01f, 16.f);
 		Mod::get()->setLoggingEnabled(getBoolSetting("logging"));
 	});
 	listenForSettingChanges("sensitivity", [](double sensitivity) {

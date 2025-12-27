@@ -1,5 +1,5 @@
 {
-	"geode": "4.4.0",
+	"geode": "4.7.0",
 	"gd": {
 		"win": "2.2074",
 		"mac": "2.2074",
@@ -11,7 +11,7 @@
 		"files": ["resources/*.ogg"]
 	},
 	"tags": ["joke"],
-	"version": "v1.3.3",
+	"version": "v1.3.4",
 	"id": "iliashdz.jesus",
 	"name": "Jesus",
 	"developers": ["IliasHDZ", "RayDeeUx"],
@@ -57,6 +57,36 @@
 				"slider-step": 1
 			}
 		},
+		"fadeOutTime": {
+			"name": "Fade Out Time",
+			"description": "Determine how long Jesus should take to fade out.",
+			"type": "float",
+			"default": 1.0,
+			"min": 0.00,
+			"max": 10.0,
+			"control": {
+				"arrows": true,
+				"big-arrows": true,
+				"input": true,
+				"slider": true,
+				"slider-step": 0.01
+			}
+		},
+		"delayTime": {
+			"name": "Delay Time before Fade Out",
+			"description": "Determine how long Jesus should stay on screen before beginning to fade out.",
+			"type": "float",
+			"default": 0.0,
+			"min": 0.00,
+			"max": 10.0,
+			"control": {
+				"arrows": true,
+				"big-arrows": true,
+				"input": true,
+				"slider": true,
+				"slider-step": 0.01
+			}
+		},
 		"skipInvisibleObjects": {
 			"name": "Skip Invisible Objects",
 			"description": "Decide if you want to see Jesus when you are near invisible spikes/hazards.",
@@ -73,8 +103,8 @@
 			"name": "Sensitivity",
 			"description": "The minimum distance between the player hitbox and a spike hitbox required for Him (or your custom image) to appear.\n\nThe higher this value, the further away you can be from a spike in order to see Jesus.",
 			"type": "float",
-			"default": 2,
-			"min": 0.0,
+			"default": 2.0,
+			"min": 0.00,
 			"max": 10.0,
 			"control": {
 				"arrows": false,
@@ -85,7 +115,7 @@
 			}
 		},
 		"customImage": {
-			"name": "Custom Image",
+			"name": "Custom Image (PNGs and GIFs only)",
 			"description": "If you would like a custom image to show instead of Jesus, choose one here.\n\n<cy>If you just want to see Jesus (by default), there's no need to change this setting.</c>",
 			"type": "file",
 			"default": "Please choose an image file.",
@@ -94,10 +124,25 @@
 					{
 						"description": "Images",
 						"files": [
-							"*.png"
+							"*.png", "*.gif"
 						]
 					}
 				]
+			}
+		},
+		"playbackSpeed": {
+			"name": "Custom Image Playback Speed (GIFs ONLY)",
+			"description": "Determine how quickly Jesus should be animated on screen if your chosen image is a GIF.",
+			"type": "float",
+			"default": 1.0,
+			"min": 0.01,
+			"max": 16.0,
+			"control": {
+				"arrows": true,
+				"big-arrows": true,
+				"input": true,
+				"slider": true,
+				"slider-step": 0.01
 			}
 		},
 		"customSound": {
@@ -125,5 +170,8 @@
 			"type": "bool",
 			"default": false
 		}
+	},
+	"dependencies": {
+		"prevter.imageplus": ">=1.0.3"
 	}
 }
