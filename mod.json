@@ -79,8 +79,8 @@
 			}
 		},
 		"timeBetweenAppearances": {
-			"name": "Frequency",
-			"description": "Determine how long Jesus should rest before reappearing.",
+			"name": "Minimum Time Between Appearances",
+			"description": "Determine how long Jesus should rest before reappearing. If Jesus is a GIF, the GIF needs to finish first.",
 			"type": "float",
 			"default": 0.20,
 			"min": 0.20,
@@ -94,8 +94,8 @@
 			}
 		},
 		"timeBeforeFirstAppearance": {
-			"name": "Grace Period",
-			"description": "Determine how long Jesus should take to appear for His first time in a level.",
+			"name": "Grace Period Before First Time",
+			"description": "Determine how long Jesus should take to appear for His first time during an attempt.",
 			"type": "float",
 			"default": 1.50,
 			"min": 0.00,

@@ -101,6 +101,17 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 		}
 	}
 
+	void appearAndPlaySound() {
+		hisLastAppearance = timeCounter;
+		if (jesusChrist) jesusChrist->setOpacity(255);
+		auto system = FMODAudioEngine::get()->m_system;
+		FMOD::Sound* sound;
+		if (customSound != "Please choose an audio file." && soundExists) system->createSound(customSound.c_str(), FMOD_DEFAULT, nullptr, &sound);
+		else system->createSound(geode::utils::string::pathToString(Mod::get()->getResourcesDir() / "bell.ogg").c_str(), FMOD_DEFAULT, nullptr, &sound);
+		system->playSound(sound, nullptr, false, &channel);
+		channel->setVolume(static_cast<float>(volume) / 100.0f);
+	}
+
 	void jesus() {
 		if (!modEnabled() || (!playLayerEnabled() && !levelEditorLayerEnabled())) return;
 		CCScene* scene = CCScene::get();
@@ -123,7 +134,6 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 		}
 
 		if ((timeCounter < timeBeforeFirstAppearance) || (timeCounter - hisLastAppearance < timeBetweenAppearances)) return;
-		hisLastAppearance = timeCounter;
 
 		if (jesusChrist->getActionByTag(23119428)) {
 			jesusChrist->stopActionByTag(23119428);
@@ -131,23 +141,16 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 			if (channel->isPlaying(&tempBool)) channel->stop();
 		}
 
-		auto system = FMODAudioEngine::get()->m_system;
-		FMOD::Sound* sound;
-		if (customSound != "Please choose an audio file." && soundExists) system->createSound(customSound.c_str(), FMOD_DEFAULT, nullptr, &sound);
-		else system->createSound(geode::utils::string::pathToString(Mod::get()->getResourcesDir() / "bell.ogg").c_str(), FMOD_DEFAULT, nullptr, &sound);
-		system->playSound(sound, nullptr, false, &channel);
-		channel->setVolume(static_cast<float>(volume) / 100.0f);
-
 		if (imgp::AnimatedSprite* animJesusChrist = imgp::AnimatedSprite::from(jesusChrist); animJesusChrist && animJesusChrist->isAnimated()) {
 			if (animJesusChrist->getOpacity() == 255) return;
 			animJesusChrist->stop();
 			animJesusChrist->setCurrentFrame(0);
 			animJesusChrist->setPlaybackSpeed(playbackSpeed);
 			animJesusChrist->setForceLoop(std::make_optional<bool>(false));
-			animJesusChrist->setOpacity(255);
 			animJesusChrist->play();
+			MyGJBaseGameLayer::appearAndPlaySound();
 		} else {
-			jesusChrist->setOpacity(255);
+			MyGJBaseGameLayer::appearAndPlaySound();
 			jesusChrist->runAction(CCSequence::create(CCDelayTime::create(delayTime), CCFadeOut::create(fadeOutTime), nullptr))->setTag(23119428);
 		}
 	}
