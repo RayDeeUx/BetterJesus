@@ -40,6 +40,8 @@ float playbackSpeed = 1.0f;
 float timeBetweenAppearances = 0.2f;
 float timeBeforeFirstAppearance = 1.5f;
 
+FMOD::Channel* channel;
+
 bool getBoolSetting(const std::string_view key) {
 	return Mod::get()->getSettingValue<bool>(key);
 }
@@ -91,11 +93,13 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 
 	void updateJesus(float) {
 		if (imgp::AnimatedSprite* animJesusChrist = imgp::AnimatedSprite::from(jesusChrist); animJesusChrist && animJesusChrist->isAnimated()) {
-			if (!animJesusChrist->isPaused() && animJesusChrist->getCurrentFrame() == animJesusChrist->getFrameCount() - 2) {
-				animJesusChrist->pause();
-				animJesusChrist->setCurrentFrame(animJesusChrist->getFrameCount() - 1);
-				jesusChrist->runAction(CCFadeOut::create(fadeOutTime))->setTag(23119428);
-			}
+			if (animJesusChrist->isPaused()) return;
+			if (animJesusChrist->getCurrentFrame() < animJesusChrist->getFrameCount() - 2) return;
+			animJesusChrist->pause();
+			animJesusChrist->setCurrentFrame(animJesusChrist->getFrameCount() - 1);
+			animJesusChrist->runAction(CCFadeOut::create(fadeOutTime))->setTag(23119428);
+		} else if (animJesusChrist && !animJesusChrist->isAnimated()) {
+			animJesusChrist->unscheduleAllSelectors();
 		}
 	}
 
@@ -113,6 +117,7 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 			const CCSize winSize = CCDirector::get()->getWinSize();
 			const CCSize jcSize = jesusChrist->getContentSize();
 			jesusChrist->setScale(std::max(winSize.width / jcSize.width, winSize.height / jcSize.height));
+			// jesusChrist->setScale(.5); // DO NOT PUSH THIS TO PROD
 			jesusChrist->setPosition(winSize / 2.f);
 			scene->addChild(jesusChrist, 100);
 			jesusChrist->setOpacity(0);
@@ -122,24 +127,31 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 		if ((timeCounter < timeBeforeFirstAppearance) || (timeCounter - hisLastAppearance < timeBetweenAppearances)) return;
 		hisLastAppearance = timeCounter;
 
+		if (jesusChrist->getActionByTag(23119428)) {
+			jesusChrist->stopActionByTag(23119428);
+			bool tempBool = false;
+			if (channel->isPlaying(&tempBool)) channel->stop();
+		}
+
 		auto system = FMODAudioEngine::get()->m_system;
-		FMOD::Channel* channel;
 		FMOD::Sound* sound;
 		if (customSound != "Please choose an audio file." && soundExists) system->createSound(customSound.c_str(), FMOD_DEFAULT, nullptr, &sound);
-		else system->createSound((Mod::get()->getResourcesDir() / "bell.ogg").string().c_str(), FMOD_DEFAULT, nullptr, &sound);
+		else system->createSound(geode::utils::string::pathToString(Mod::get()->getResourcesDir() / "bell.ogg").c_str(), FMOD_DEFAULT, nullptr, &sound);
 		system->playSound(sound, nullptr, false, &channel);
 		channel->setVolume(static_cast<float>(volume) / 100.0f);
 
-		if (jesusChrist->getActionByTag(23119428)) jesusChrist->stopActionByTag(23119428);
-		jesusChrist->setOpacity(255);
-
 		if (imgp::AnimatedSprite* animJesusChrist = imgp::AnimatedSprite::from(jesusChrist); animJesusChrist && animJesusChrist->isAnimated()) {
+			if (animJesusChrist->getOpacity() != 0) return;
 			animJesusChrist->stop();
 			animJesusChrist->setCurrentFrame(0);
 			animJesusChrist->setPlaybackSpeed(playbackSpeed);
 			animJesusChrist->setForceLoop(std::make_optional<bool>(false));
+			animJesusChrist->setOpacity(255);
 			animJesusChrist->play();
-		} else jesusChrist->runAction(CCSequence::create(CCDelayTime::create(delayTime), CCFadeOut::create(fadeOutTime), nullptr))->setTag(23119428);
+		} else {
+			jesusChrist->setOpacity(255);
+			jesusChrist->runAction(CCSequence::create(CCDelayTime::create(delayTime), CCFadeOut::create(fadeOutTime), nullptr))->setTag(23119428);
+		}
 	}
 
 	void update(float dt) {
