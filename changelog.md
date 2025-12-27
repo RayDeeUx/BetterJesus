@@ -1,11 +1,7 @@
 # 1.3.4
 - Jesus finally figured out how to become animated. <cl>(He wishes to thank [Prevter](https://github.com/prevter) for his efforts into developing [ImagePlus](mod:prevter.imageplus).)</c>
-- Jesus decided that His disciples should be allowed to adjust how quickly He faded away, as well as how quickly He would be animated.
+- Jesus decided that His disciples should be allowed to adjust how quickly He could fade away, as well as how quickly He could be animated.
   - To that end, He added four new settings. He would appreciate it if you read them carefully.
-- In other news, Jesus has grown cranky over the one singular BFDI-addicted buffoon who repeatedly attempted to manipulate His likeness for self-satisfaction, and tried to use His name in vain.
-  - To make matters worse, Jesus had to deal with this buffoonery *twice* from *the same individual* on *two separate occasions* within *the same calendar year*.
-  - Despite transcending the human construct known as the global economy, Jesus would like twenty-seven million, five hundred and thirty-one thousand, six hundred and thirteen Argentine pesos paid in emotional damages.
-  - The other (and far cheaper) solution that He prefers is if this singular individual stopped stealing His hard work without giving proper credit or without making significant changes beyond slapping on a new coat of paint.
 # 1.3.3
 - Despite His own teachings from the past two millennia, even Jesus had His own limits when loving His neighbors. This was apparent when His time had come to (begrudgingly) support iOS devices.
 # 1.3.2

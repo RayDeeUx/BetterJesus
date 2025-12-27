@@ -34,58 +34,7 @@
 			"name": "Level Editor",
 			"description": "Show Jesus when playtesting levels in the level editor.\n\n<cy>If this feature is causing crashes for you, please</c> <cr>DISABLE IT</c><cy>.</c>",
 			"type": "bool",
-			"default": {
-				"win": false,
-				"mac": true,
-				"android": false
-			}
-		},
-		"volume": {
-			"name": "Volume (%)",
-			"description": "Set the volume of the bell (or custom sound effect you've chosen) as a percentage.",
-			"type": "int",
-			"default": 25,
-			"min": 0,
-			"max": 100,
-			"control": {
-				"input": true,
-				"slider": true,
-				"arrows": true,
-				"big-arrows": true,
-				"arrow-step": 1,
-				"big-arrow-step": 5,
-				"slider-step": 1
-			}
-		},
-		"fadeOutTime": {
-			"name": "Fade Out Time",
-			"description": "Determine how long Jesus should take to fade out.",
-			"type": "float",
-			"default": 1.0,
-			"min": 0.00,
-			"max": 10.0,
-			"control": {
-				"arrows": true,
-				"big-arrows": true,
-				"input": true,
-				"slider": true,
-				"slider-step": 0.01
-			}
-		},
-		"delayTime": {
-			"name": "Delay Time before Fade Out",
-			"description": "Determine how long Jesus should stay on screen before beginning to fade out.",
-			"type": "float",
-			"default": 0.0,
-			"min": 0.00,
-			"max": 10.0,
-			"control": {
-				"arrows": true,
-				"big-arrows": true,
-				"input": true,
-				"slider": true,
-				"slider-step": 0.01
-			}
+			"default": false
 		},
 		"skipInvisibleObjects": {
 			"name": "Skip Invisible Objects",
@@ -109,6 +58,66 @@
 			"control": {
 				"arrows": false,
 				"big-arrows": false,
+				"input": true,
+				"slider": true,
+				"slider-step": 0.01
+			}
+		},
+		"fadeOutTime": {
+			"name": "Fade Out Time",
+			"description": "Determine how long Jesus should take to fade out.",
+			"type": "float",
+			"default": 1.0,
+			"min": 0.00,
+			"max": 10.0,
+			"control": {
+				"arrows": true,
+				"big-arrows": true,
+				"input": true,
+				"slider": true,
+				"slider-step": 0.01
+			}
+		},
+		"timeBetweenAppearances": {
+			"name": "Frequency",
+			"description": "Determine how long Jesus should rest before reappearing.",
+			"type": "float",
+			"default": 0.20,
+			"min": 0.20,
+			"max": 10.0,
+			"control": {
+				"arrows": true,
+				"big-arrows": true,
+				"input": true,
+				"slider": true,
+				"slider-step": 0.01
+			}
+		},
+		"timeBeforeFirstAppearance": {
+			"name": "Grace Period",
+			"description": "Determine how long Jesus should take to appear for His first time in a level.",
+			"type": "float",
+			"default": 1.50,
+			"min": 0.00,
+			"max": 10.0,
+			"control": {
+				"arrows": true,
+				"big-arrows": true,
+				"input": true,
+				"slider": true,
+				"slider-step": 0.01
+			}
+		},
+		"delayTime": {
+			"name": "Delay Time before Fade Out (Only if Jesus is NOT a GIF)",
+			"description": "If Jesus is not a GIF, use this setting to determine how long Jesus should stay on screen before beginning to fade out.",
+			"type": "float",
+			"default": 0.0,
+			"min": 0.00,
+			"max": 10.0,
+			"control": {
+				"arrows": true,
+				"big-arrows": true,
 				"input": true,
 				"slider": true,
 				"slider-step": 0.01
@@ -163,6 +172,23 @@
 						]
 					}
 				]
+			}
+		},
+		"volume": {
+			"name": "Volume (%)",
+			"description": "Set the volume of the bell (or custom sound effect you've chosen) as a percentage.",
+			"type": "int",
+			"default": 25,
+			"min": 0,
+			"max": 100,
+			"control": {
+				"input": true,
+				"slider": true,
+				"arrows": true,
+				"big-arrows": true,
+				"arrow-step": 1,
+				"big-arrow-step": 5,
+				"slider-step": 1
 			}
 		},
 		"logging": {

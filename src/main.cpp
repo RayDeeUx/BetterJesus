@@ -1,3 +1,9 @@
+/*
+- In other news, Jesus has grown cranky over the one singular BFDI-addicted buffoon who repeatedly attempted to manipulate His likeness for self-satisfaction, and tried to use His name in vain.
+  - To make matters worse, Jesus had to deal with this buffoonery *twice* from *the same individual* on *two separate occasions* within *the same calendar year*.
+  - Despite transcending the concept of money, Jesus would like twenty-seven million, five hundred and thirty-one thousand, six hundred and thirteen Argentine pesos paid in emotional damages.
+  - He would prefer it if this singular individual stopped stealing His hard work without giving proper credit or without making significant changes beyond slapping on a new coat of paint.
+*/
 #include <prevter.imageplus/include/api.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <algorithm>
@@ -31,6 +37,8 @@ bool soundExists = false;
 float delayTime = 0.0f;
 float fadeOutTime = 1.0f;
 float playbackSpeed = 1.0f;
+float timeBetweenAppearances = 0.2f;
+float timeBeforeFirstAppearance = 1.5f;
 
 bool getBoolSetting(const std::string_view key) {
 	return Mod::get()->getSettingValue<bool>(key);
@@ -81,6 +89,16 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 		return nullptr;
 	}
 
+	void updateJesus(float) {
+		if (imgp::AnimatedSprite* animJesusChrist = imgp::AnimatedSprite::from(jesusChrist); animJesusChrist && animJesusChrist->isAnimated()) {
+			if (!animJesusChrist->isPaused() && animJesusChrist->getCurrentFrame() == animJesusChrist->getFrameCount() - 2) {
+				animJesusChrist->pause();
+				animJesusChrist->setCurrentFrame(animJesusChrist->getFrameCount() - 1);
+				jesusChrist->runAction(CCFadeOut::create(fadeOutTime))->setTag(23119428);
+			}
+		}
+	}
+
 	void jesus() {
 		if (!modEnabled() || (!playLayerEnabled() && !levelEditorLayerEnabled())) return;
 		CCScene* scene = CCScene::get();
@@ -92,15 +110,16 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 			if (!jesusChrist) return;
 			jesusChrist->setID("jesus"_spr);
 
-			CCSize winSize = CCDirector::get()->getWinSize();
-			CCSize jcSize = jesusChrist->getContentSize();
-			jesusChrist->setScale(static_cast<float>(std::max(winSize.width / jcSize.width, winSize.height / jcSize.height)));
+			const CCSize winSize = CCDirector::get()->getWinSize();
+			const CCSize jcSize = jesusChrist->getContentSize();
+			jesusChrist->setScale(std::max(winSize.width / jcSize.width, winSize.height / jcSize.height));
 			jesusChrist->setPosition(winSize / 2.f);
 			scene->addChild(jesusChrist, 100);
 			jesusChrist->setOpacity(0);
+			jesusChrist->schedule(schedule_selector(MyGJBaseGameLayer::updateJesus));
 		}
 
-		if ((timeCounter < 1.5) || (timeCounter - hisLastAppearance < 0.2)) return;
+		if ((timeCounter < timeBeforeFirstAppearance) || (timeCounter - hisLastAppearance < timeBetweenAppearances)) return;
 		hisLastAppearance = timeCounter;
 
 		auto system = FMODAudioEngine::get()->m_system;
@@ -112,6 +131,7 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 		channel->setVolume(static_cast<float>(volume) / 100.0f);
 
 		if (jesusChrist->getActionByTag(23119428)) jesusChrist->stopActionByTag(23119428);
+		jesusChrist->setOpacity(255);
 
 		if (imgp::AnimatedSprite* animJesusChrist = imgp::AnimatedSprite::from(jesusChrist); animJesusChrist && animJesusChrist->isAnimated()) {
 			animJesusChrist->stop();
@@ -119,10 +139,7 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 			animJesusChrist->setPlaybackSpeed(playbackSpeed);
 			animJesusChrist->setForceLoop(std::make_optional<bool>(false));
 			animJesusChrist->play();
-		}
-
-		jesusChrist->setOpacity(255);
-		jesusChrist->runAction(CCSequence::create(CCDelayTime::create(delayTime), CCFadeOut::create(fadeOutTime), nullptr))->setTag(23119428);
+		} else jesusChrist->runAction(CCSequence::create(CCDelayTime::create(delayTime), CCFadeOut::create(fadeOutTime), nullptr))->setTag(23119428);
 	}
 
 	void update(float dt) {
@@ -143,7 +160,7 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 			const bool isSawblade = std::binary_search(sawblades.begin(), sawblades.end(), obj->m_objectID);
 			const float multiplier = isSawblade ? -2.5f : 2.f; // reduce sawblade hitboxes since the CCRect does not accurately represent the hitbox
 			CCRect sensitivityRect = CCRect(obj->getObjectRect().origin - CCPoint(sensitivity, sensitivity), obj->getObjectRect().size + CCPoint(sensitivity * multiplier, sensitivity * multiplier));
-			if (player->getObjectRect().intersectsRect(sensitivityRect)) jesus();
+			if (player->getObjectRect().intersectsRect(sensitivityRect)) return MyGJBaseGameLayer::jesus();
 		}
 	}
 
@@ -183,6 +200,8 @@ $on_mod(Loaded) {
 	delayTime = std::clamp<float>(static_cast<float>(getDoubleSetting("delayTime")), 0.f, 10.f);
 	fadeOutTime = std::clamp<float>(static_cast<float>(getDoubleSetting("fadeOutTime")), 0.f, 10.f);
 	playbackSpeed = std::clamp<float>(static_cast<float>(getDoubleSetting("playbackSpeed")), .01f, 16.f);
+	timeBetweenAppearances = std::clamp<float>(static_cast<float>(getDoubleSetting("timeBetweenAppearances")), .2f, 10.f);
+	timeBeforeFirstAppearance = std::clamp<float>(static_cast<float>(getDoubleSetting("timeBeforeFirstAppearance")), 0.f, 10.f);
 
 	listenForAllSettingChanges([](const std::shared_ptr<SettingV3>&) {
 		skipSolidObjects = getBoolSetting("skipSolidObjects");
@@ -209,6 +228,8 @@ $on_mod(Loaded) {
 		delayTime = std::clamp<float>(static_cast<float>(getDoubleSetting("delayTime")), 0.f, 10.f);
 		fadeOutTime = std::clamp<float>(static_cast<float>(getDoubleSetting("fadeOutTime")), 0.f, 10.f);
 		playbackSpeed = std::clamp<float>(static_cast<float>(getDoubleSetting("playbackSpeed")), .01f, 16.f);
+		timeBetweenAppearances = std::clamp<float>(static_cast<float>(getDoubleSetting("timeBetweenAppearances")), .2f, 10.f);
+		timeBeforeFirstAppearance = std::clamp<float>(static_cast<float>(getDoubleSetting("timeBeforeFirstAppearance")), 0.f, 10.f);
 		Mod::get()->setLoggingEnabled(getBoolSetting("logging"));
 	});
 	listenForSettingChanges("sensitivity", [](double sensitivity) {
