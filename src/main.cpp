@@ -139,7 +139,7 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 		channel->setVolume(static_cast<float>(volume) / 100.0f);
 
 		if (imgp::AnimatedSprite* animJesusChrist = imgp::AnimatedSprite::from(jesusChrist); animJesusChrist && animJesusChrist->isAnimated()) {
-			if (animJesusChrist->getOpacity() != 0) return;
+			if (animJesusChrist->getOpacity() == 255) return;
 			animJesusChrist->stop();
 			animJesusChrist->setCurrentFrame(0);
 			animJesusChrist->setPlaybackSpeed(playbackSpeed);
