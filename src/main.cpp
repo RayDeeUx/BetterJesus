@@ -216,7 +216,7 @@ $on_mod(Loaded) {
 	timeBetweenAppearances = std::clamp<float>(static_cast<float>(getDoubleSetting("timeBetweenAppearances")), .2f, 10.f);
 	timeBeforeFirstAppearance = std::clamp<float>(static_cast<float>(getDoubleSetting("timeBeforeFirstAppearance")), 0.f, 10.f);
 
-	listenForAllSettingChanges([](const std::shared_ptr<SettingV3>&) {
+	listenForAllSettingChanges([](std::string_view, const std::shared_ptr<SettingV3>&) {
 		skipSolidObjects = getBoolSetting("skipSolidObjects");
 		skipInvisibleObjects = getBoolSetting("skipInvisibleObjects");
 		enabled = getBoolSetting("enabled");
@@ -245,7 +245,7 @@ $on_mod(Loaded) {
 		timeBeforeFirstAppearance = std::clamp<float>(static_cast<float>(getDoubleSetting("timeBeforeFirstAppearance")), 0.f, 10.f);
 		Mod::get()->setLoggingEnabled(getBoolSetting("logging"));
 	});
-	listenForSettingChanges("sensitivity", [](double sensitivity) {
+	listenForSettingChanges<double>("sensitivity", [](double sensitivity) {
 		if (!Mod::get()->setSavedValue<bool>("shownSensitivityWarning", true)) FLAlertLayer::create("Hey there!", "Sensitivity settings are not 100% accurate with sawblades, and probably won't ever be in the future.\n<cl>Thanks for understanding! :)</c>", "I understand")->show();
 	});
 }
