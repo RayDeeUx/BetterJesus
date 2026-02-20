@@ -1,3 +1,5 @@
+# 1.4.1
+- Jesus realized that the dawn of a new day had begun, and it was time to bid farewell to GD 2.2074.
 # 1.4.0
 - Jesus finally figured out how to become animated. <cl>(He wishes to thank [Prevter](https://github.com/prevter) for his efforts into developing [ImagePlus](mod:prevter.imageplus).)</c>
 - Jesus decided that His disciples should be allowed to adjust how quickly He could fade away, as well as how quickly He could be animated.
