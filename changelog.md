@@ -1,3 +1,5 @@
+# 1.4.2
+- Jesus fled from the horrors of GitHub, and settled down in the safe(r) haven of Codeberg.
 # 1.4.1
 - Jesus realized that the dawn of a new day had begun, and it was time to bid farewell to GD 2.2074.
 # 1.4.0

@@ -1,5 +1,5 @@
 {
-	"geode": "5.0.0-beta.3",
+	"geode": "5.10.1",
 	"gd": {
 		"win": "2.2081",
 		"mac": "2.2081",
@@ -11,12 +11,12 @@
 		"files": ["resources/*.ogg"]
 	},
 	"tags": ["joke"],
-	"version": "v1.4.1",
+	"version": "v1.4.2",
 	"id": "iliashdz.jesus",
 	"name": "Jesus",
 	"developers": ["IliasHDZ", "RayDeeUx"],
 	"description": "Jesus Christ flashes before your eyes as you nearly escape death.",
-	"repository": "https://github.com/RayDeeUx/BetterJesus",
+	"repository": "https://codeberg.org/RayDeeUx/BetterJesus",
 	"settings": {
 		"enabled": {
 			"name": "Enabled",

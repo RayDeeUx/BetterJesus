@@ -61,7 +61,7 @@ bool modEnabled() {
 	return enabled;
 }
 bool isValidSprite(CCNode* obj) {
-	return obj && !obj->getUserObject("geode.texture-loader/fallback");
+	return obj && !obj->getUserFlag("geode.loader/fallback");
 }
 bool playLayerEnabled() {
 	GJBaseGameLayer* gjbgl = GJBaseGameLayer::get();
@@ -189,7 +189,6 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 		resetJesus();
 		CCSprite* sprite = MyGJBaseGameLayer::createWithFile(customImage.c_str());
 		isValidImage = sprite;
-		// code adapted from https://github.com/geode-sdk/DevTools/tree/main/src/pages/Attributes.cpp#L152 --raydeeux
 		if (isValidImage) isValidImage = isValidSprite(sprite);
 		if (sprite) sprite->release();
 
