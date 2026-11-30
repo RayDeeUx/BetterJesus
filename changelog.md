@@ -1,3 +1,5 @@
+# 1.4.3
+- Jesus stared in horror at the changelogs for 2.2091, as its impact as a game update was a net negative. He began reconsidering if it was worth forgiving humanity for all sins if humanity was just going to offload the guilt from said sins to mechanical abominations that were not created in God's image. 
 # 1.4.2
 - Jesus fled from the horrors of GitHub, and settled down in the safe(r) haven of Codeberg.
 # 1.4.1

@@ -4,8 +4,9 @@
   - Despite transcending the concept of money, Jesus would like twenty-seven million, five hundred and thirty-one thousand, six hundred and thirteen Argentine pesos paid in emotional damages.
   - He would prefer it if this singular individual stopped stealing His hard work without giving proper credit or without making significant changes beyond slapping on a new coat of paint.
 */
-#include <prevter.imageplus/include/api.hpp>
+#include <prevter.imageplus/api.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
+#include <asp/fs/std.hpp>
 #include <algorithm>
 
 static const std::set<int> sawblades = {88, 89, 98, 183, 184, 185, 186, 187, 188, 397, 398, 399, 678, 679, 680, 740, 741, 742, 1619, 1620, 1701, 1702, 1703, 1705, 1706, 1707, 1708, 1709, 1710, 1734, 1735, 1736};
@@ -46,10 +47,10 @@ bool getBoolSetting(const std::string_view key) {
 	return Mod::get()->getSettingValue<bool>(key);
 }
 std::filesystem::path getFileSetting(const std::string_view key) {
-	return Mod::get()->getSettingValue<std::filesystem::path>(key);
+	return Mod::get()->getSettingValue<asp::fs::Path>(key).toStdPath().unwrapOr(std::filesystem::path{});
 }
 std::string getFileSettingAsString(const std::string_view key) {
-	return geode::utils::string::pathToString(getFileSetting(key));
+	return Mod::get()->getSettingValue<asp::fs::Path>(key).string();
 }
 int64_t getIntSetting(const std::string_view key) {
 	return Mod::get()->getSettingValue<int64_t>(key);
@@ -107,7 +108,7 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 		auto system = FMODAudioEngine::get()->m_system;
 		FMOD::Sound* sound;
 		if (customSound != "Please choose an audio file." && soundExists) system->createSound(customSound.c_str(), FMOD_DEFAULT, nullptr, &sound);
-		else system->createSound(geode::utils::string::pathToString(Mod::get()->getResourcesDir() / "bell.ogg").c_str(), FMOD_DEFAULT, nullptr, &sound);
+		else system->createSound(asp::fs::Path::fromStdPath(Mod::get()->getResourcesDir() / "bell.ogg").string().c_str(), FMOD_DEFAULT, nullptr, &sound);
 		system->playSound(sound, nullptr, false, &channel);
 		channel->setVolume(static_cast<float>(volume) / 100.0f);
 	}
@@ -161,7 +162,7 @@ class $modify(MyGJBaseGameLayer, GJBaseGameLayer) {
 		timeCounter += dt;
 	}
 
-	void collisionCheckObjects(PlayerObject* player, gd::vector<GameObject*>* objs, int apparentlyNeededForTheForLoopToAvoidCrashing, float v1) {
+	void collisionCheckObjects(PlayerObject* player, std::vector<GameObject*>* objs, int apparentlyNeededForTheForLoopToAvoidCrashing, float v1) {
 		GJBaseGameLayer::collisionCheckObjects(player, objs, apparentlyNeededForTheForLoopToAvoidCrashing, v1);
 		if (!modEnabled() || (!playLayerEnabled() && !levelEditorLayerEnabled())) return;
 		for (int i = 0; i < apparentlyNeededForTheForLoopToAvoidCrashing; i++) {
